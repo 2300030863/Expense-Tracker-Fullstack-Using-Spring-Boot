@@ -29,7 +29,7 @@ public class JwtTokenUtil {
     }
 
     public String getUsernameFromToken(String token) {
-        return getClaimFromToken(token, Claims::getSubject);
+        return getClaimFromToken(token, claims -> claims.getSubject());
     }
     
     public Long getUserIdFromToken(String token) {
@@ -43,7 +43,7 @@ public class JwtTokenUtil {
     }
 
     public Date getExpirationDateFromToken(String token) {
-        return getClaimFromToken(token, Claims::getExpiration);
+        return getClaimFromToken(token, claims -> claims.getExpiration());
     }
 
     public <T> T getClaimFromToken(String token, Function<Claims, T> claimsResolver) {

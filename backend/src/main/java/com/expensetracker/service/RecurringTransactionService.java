@@ -13,8 +13,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -58,7 +58,7 @@ public class RecurringTransactionService {
     }
 
     public RecurringTransaction getRecurringTransaction(Long id, User user) {
-        return recurringTransactionRepository.findById(id)
+        return recurringTransactionRepository.findById(Objects.requireNonNull(id))
                 .filter(rt -> {
                     // Allow if user owns the recurring transaction
                     if (rt.getUser().getId().equals(user.getId())) {
@@ -96,10 +96,10 @@ public class RecurringTransactionService {
             }
         }
         
-        Category category = categoryRepository.findById(request.getCategoryId())
+        Category category = categoryRepository.findById(Objects.requireNonNull(request.getCategoryId()))
                 .orElseThrow(() -> new RuntimeException("Category not found"));
 
-        Account account = accountRepository.findById(request.getAccountId())
+        Account account = accountRepository.findById(Objects.requireNonNull(request.getAccountId()))
                 .orElseThrow(() -> new RuntimeException("Account not found"));
 
         RecurringTransaction recurringTransaction = new RecurringTransaction();
@@ -145,10 +145,10 @@ public class RecurringTransactionService {
             throw new RuntimeException("Access denied: You don't have permission to update this recurring transaction");
         }
 
-        Category category = categoryRepository.findById(request.getCategoryId())
+        Category category = categoryRepository.findById(Objects.requireNonNull(request.getCategoryId()))
                 .orElseThrow(() -> new RuntimeException("Category not found"));
 
-        Account account = accountRepository.findById(request.getAccountId())
+        Account account = accountRepository.findById(Objects.requireNonNull(request.getAccountId()))
                 .orElseThrow(() -> new RuntimeException("Account not found"));
 
         recurringTransaction.setDescription(request.getDescription());

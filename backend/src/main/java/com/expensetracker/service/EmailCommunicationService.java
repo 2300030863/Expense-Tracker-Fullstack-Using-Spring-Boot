@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @Transactional
@@ -43,7 +44,7 @@ public class EmailCommunicationService {
         List<String> failedRecipients = new ArrayList<>();
         
         for (Long userId : recipientIds) {
-            User user = userRepository.findById(userId).orElse(null);
+            User user = userRepository.findById(Objects.requireNonNull(userId)).orElse(null);
             
             if (user != null && user.getEmail() != null) {
                 try {

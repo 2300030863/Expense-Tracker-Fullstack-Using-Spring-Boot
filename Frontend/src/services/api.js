@@ -20,7 +20,7 @@ const api = axios.create({
 // Request interceptor to add auth token conditionally
 api.interceptors.request.use(
   (config) => {
-    const publicEndpoints = ['/auth/login', '/auth/register', '/auth/google']
+    const publicEndpoints = ['/auth/login', '/auth/register', '/auth/google', '/auth/forgot-password', '/auth/reset-password']
     const publicGetEndpoints = ['/api/occupations']
     
     const isPublic = publicEndpoints.some((endpoint) => config.url.includes(endpoint))

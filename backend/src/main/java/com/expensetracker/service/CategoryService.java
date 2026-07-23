@@ -3,11 +3,9 @@ package com.expensetracker.service;
 import com.expensetracker.entity.Admin;
 import com.expensetracker.entity.Category;
 import com.expensetracker.entity.User;
-import com.expensetracker.entity.UserGroup;
 import com.expensetracker.entity.UserRole;
 import com.expensetracker.repository.AdminRepository;
 import com.expensetracker.repository.CategoryRepository;
-import com.expensetracker.repository.UserGroupRepository;
 import com.expensetracker.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -15,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -27,9 +26,6 @@ public class CategoryService {
     
     @Autowired
     private AdminRepository adminRepository;
-    
-    @Autowired
-    private UserGroupRepository userGroupRepository;
     
     @Autowired
     private UserRepository userRepository;
@@ -99,7 +95,7 @@ public class CategoryService {
             // Remove duplicates by ID using a Map, then sort by name
             List<Category> distinctCategories = categories.stream()
                 .collect(Collectors.toMap(
-                    Category::getId,
+                    category -> category.getId(),
                     c -> c,
                     (existing, replacement) -> existing  // Keep first occurrence
                 ))
@@ -122,7 +118,7 @@ public class CategoryService {
     }
 
     public Category getCategory(User user, Long id) {
-        return categoryRepository.findById(id)
+        return categoryRepository.findById(Objects.requireNonNull(id))
                 .filter(category -> {
                     // Allow default categories (isDefault = true)
                     if (category.getIsDefault() != null && category.getIsDefault()) return true;

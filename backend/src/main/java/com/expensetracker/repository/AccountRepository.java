@@ -1,7 +1,6 @@
 package com.expensetracker.repository;
 
 import com.expensetracker.entity.Account;
-import com.expensetracker.entity.Admin;
 import com.expensetracker.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;

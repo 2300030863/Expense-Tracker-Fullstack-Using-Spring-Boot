@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -54,7 +55,7 @@ public class OccupationService {
      * Get occupation with its category templates
      */
     public OccupationWithCategoriesDto getOccupationWithCategories(Long occupationId) {
-        Occupation occupation = occupationRepository.findById(occupationId)
+        Occupation occupation = occupationRepository.findById(Objects.requireNonNull(occupationId))
                 .orElseThrow(() -> new RuntimeException("Occupation not found"));
         
         List<CategoryTemplateDto> categories = templateRepository
@@ -86,7 +87,7 @@ public class OccupationService {
         System.out.println("Requested Occupation ID: " + occupationId);
         
         // Refresh user from database to ensure all lazy-loaded relationships are accessible
-        User managedUser = userRepository.findById(user.getId())
+        User managedUser = userRepository.findById(Objects.requireNonNull(user.getId()))
                 .orElseThrow(() -> new RuntimeException("User not found"));
         
         // For group users, override with admin's occupation if admin has one
@@ -104,7 +105,7 @@ public class OccupationService {
             }
         }
         
-        Occupation occupation = occupationRepository.findById(occupationId)
+        Occupation occupation = occupationRepository.findById(Objects.requireNonNull(occupationId))
                 .orElseThrow(() -> new RuntimeException("Occupation not found"));
         
         System.out.println("Found occupation: " + occupation.getName() + " (Type: " + occupation.getOccupationType() + ")");
@@ -154,7 +155,7 @@ public class OccupationService {
         
         try {
             // Refresh user from database to ensure all lazy-loaded relationships are accessible
-            User managedUser = userRepository.findById(user.getId())
+            User managedUser = userRepository.findById(Objects.requireNonNull(user.getId()))
                     .orElseThrow(() -> new RuntimeException("User not found"));
             
             // Delete existing occupation-generated categories using efficient query

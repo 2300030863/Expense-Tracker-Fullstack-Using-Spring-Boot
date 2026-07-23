@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @Transactional
@@ -35,7 +36,7 @@ public class UserProfileService {
 
     public UserProfileDto getUserProfile(User user) {
         // Fetch the user from repository to ensure lazy-loaded fields are accessible
-        User managedUser = userRepository.findById(user.getId())
+        User managedUser = userRepository.findById(Objects.requireNonNull(user.getId()))
             .orElseThrow(() -> new RuntimeException("User not found"));
         
         UserProfileDto dto = new UserProfileDto();
@@ -57,7 +58,7 @@ public class UserProfileService {
 
     public UserProfileDto updateUserProfile(User user, UserProfileRequest request) {
         // Fetch the managed user from repository
-        User managedUser = userRepository.findById(user.getId())
+        User managedUser = userRepository.findById(Objects.requireNonNull(user.getId()))
             .orElseThrow(() -> new RuntimeException("User not found"));
         
         // Check if username is already taken by another user
@@ -92,7 +93,7 @@ public class UserProfileService {
         
         // Update occupation if provided
         if (request.getOccupationId() != null) {
-            Occupation occupation = occupationRepository.findById(request.getOccupationId())
+            Occupation occupation = occupationRepository.findById(Objects.requireNonNull(request.getOccupationId()))
                 .orElseThrow(() -> new RuntimeException("Occupation not found"));
             managedUser.setOccupation(occupation);
         } else {
@@ -137,7 +138,7 @@ public class UserProfileService {
 
     public void changePassword(User user, ChangePasswordRequest request) {
         // Fetch the managed user from repository
-        User managedUser = userRepository.findById(user.getId())
+        User managedUser = userRepository.findById(Objects.requireNonNull(user.getId()))
             .orElseThrow(() -> new RuntimeException("User not found"));
         
         // For OAuth users setting password for the first time, skip current password verification

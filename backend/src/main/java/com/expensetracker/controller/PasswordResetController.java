@@ -29,7 +29,14 @@ public class PasswordResetController {
             response.put("message", "If this account is registered, a password reset link has been sent to the registered email");
             return ResponseEntity.ok(response);
         } catch (RuntimeException e) {
-            // Even on error, return generic message to prevent account enumeration
+            // Check if it's a mail failure (not an account-not-found case)
+            String msg = e.getMessage();
+            if (msg != null && msg.contains("Failed to send password reset email")) {
+                Map<String, String> error = new HashMap<>();
+                error.put("error", "Unable to send email. Please check your email configuration or try again later.");
+                return ResponseEntity.status(500).body(error);
+            }
+            // For other runtime exceptions, return generic message to prevent account enumeration
             Map<String, String> response = new HashMap<>();
             response.put("message", "If this account is registered, a password reset link has been sent to the registered email");
             return ResponseEntity.ok(response);

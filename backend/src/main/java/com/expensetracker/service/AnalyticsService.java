@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -26,9 +27,6 @@ public class AnalyticsService {
     
     @Autowired
     private AdminRepository adminRepository;
-    
-    @Autowired
-    private UserGroupRepository userGroupRepository;
 
     public Map<String, Object> getDashboardData(User user, LocalDate startDate, LocalDate endDate) {
         Map<String, Object> dashboardData = new HashMap<>();
@@ -71,20 +69,20 @@ public class AnalyticsService {
                 
                 totalIncome = allTransactions.stream()
                         .filter(t -> t.getType() == TransactionType.INCOME)
-                        .map(Transaction::getAmount)
-                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+                        .map(t -> t.getAmount())
+                        .reduce(BigDecimal.ZERO, (a, b) -> a.add(b));
                 
                 totalExpenses = allTransactions.stream()
                         .filter(t -> t.getType() == TransactionType.EXPENSE)
-                        .map(Transaction::getAmount)
-                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+                        .map(t -> t.getAmount())
+                        .reduce(BigDecimal.ZERO, (a, b) -> a.add(b));
                 
                 // Calculate category-wise spending
                 Map<String, BigDecimal> categoryMap = allTransactions.stream()
                         .filter(t -> t.getType() == TransactionType.EXPENSE)
                         .collect(Collectors.groupingBy(
                                 t -> t.getCategory().getName(),
-                                Collectors.reducing(BigDecimal.ZERO, Transaction::getAmount, BigDecimal::add)
+                                Collectors.reducing(BigDecimal.ZERO, t -> t.getAmount(), (a, b) -> a.add(b))
                         ));
                 
                 categorySpending = categoryMap.entrySet().stream()
@@ -109,6 +107,10 @@ public class AnalyticsService {
             }
         } else if (isInUserGroup) {
             // User is in a group - aggregate data from all group members
+            if (userGroup == null) {
+                // fallback - should not happen since isInUserGroup implies userGroup != null
+                userGroup = fullUser.getUserGroup();
+            }
             Long groupId = userGroup.getId();
             
             totalIncome = transactionRepository.sumAmountByUserGroupAndTypeAndDateRange(
@@ -175,7 +177,7 @@ public class AnalyticsService {
                         .filter(t -> t.getType() == TransactionType.EXPENSE)
                         .collect(Collectors.groupingBy(
                                 t -> t.getCategory().getName(),
-                                Collectors.reducing(BigDecimal.ZERO, Transaction::getAmount, BigDecimal::add)
+                                Collectors.reducing(BigDecimal.ZERO, t -> t.getAmount(), (a, b) -> a.add(b))
                         ));
                 
                 return categoryMap.entrySet().stream()
@@ -220,7 +222,7 @@ public class AnalyticsService {
                     if (t.getType() == TransactionType.EXPENSE) {
                         String monthKey = t.getTransactionDate().getYear() + "-" + 
                                          String.format("%02d", t.getTransactionDate().getMonthValue());
-                        monthlyData.merge(monthKey, t.getAmount(), BigDecimal::add);
+                        monthlyData.merge(monthKey, t.getAmount(), (a, b) -> a.add(b));
                     }
                 }
                 
@@ -282,13 +284,13 @@ public class AnalyticsService {
                         spent = allTransactions.stream()
                                 .filter(t -> t.getType() == TransactionType.EXPENSE 
                                           && t.getCategory().getId().equals(budget.getCategory().getId()))
-                                .map(Transaction::getAmount)
-                                .reduce(BigDecimal.ZERO, BigDecimal::add);
+                                .map(t -> t.getAmount())
+                                .reduce(BigDecimal.ZERO, (a, b) -> a.add(b));
                     } else {
                         spent = allTransactions.stream()
                                 .filter(t -> t.getType() == TransactionType.EXPENSE)
-                                .map(Transaction::getAmount)
-                                .reduce(BigDecimal.ZERO, BigDecimal::add);
+                                .map(t -> t.getAmount())
+                                .reduce(BigDecimal.ZERO, (a, b) -> a.add(b));
                     }
                 } else {
                     // Admin entity not found, use personal spending
@@ -325,10 +327,10 @@ public class AnalyticsService {
             
             status.put("spent", spent);
             status.put("remaining", budget.getAmount().subtract(spent));
-            status.put("percentage", spent.divide(budget.getAmount(), 2, BigDecimal.ROUND_HALF_UP)
+            status.put("percentage", spent.divide(budget.getAmount(), 2, RoundingMode.HALF_UP)
                     .multiply(BigDecimal.valueOf(100)));
             status.put("isOverBudget", spent.compareTo(budget.getAmount()) > 0);
-            status.put("isNearLimit", spent.divide(budget.getAmount(), 2, BigDecimal.ROUND_HALF_UP)
+            status.put("isNearLimit", spent.divide(budget.getAmount(), 2, RoundingMode.HALF_UP)
                     .multiply(BigDecimal.valueOf(100)).compareTo(BigDecimal.valueOf(budget.getAlertThreshold())) >= 0);
             
             budgetStatus.add(status);

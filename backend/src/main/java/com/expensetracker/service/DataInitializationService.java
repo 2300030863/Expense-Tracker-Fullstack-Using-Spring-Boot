@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class DataInitializationService implements CommandLineRunner {
@@ -36,7 +37,7 @@ public class DataInitializationService implements CommandLineRunner {
                 createDefaultCategory("Other", "Miscellaneous expenses and income", "#F8C471")
             );
 
-            categoryRepository.saveAll(defaultCategories);
+            categoryRepository.saveAll(Objects.requireNonNull(defaultCategories));
         }
     }
 

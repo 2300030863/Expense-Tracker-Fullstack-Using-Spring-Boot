@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -19,9 +20,6 @@ public class TransactionService {
 
     @Autowired
     private TransactionRepository transactionRepository;
-
-    @Autowired
-    private UserRepository userRepository;
 
     @Autowired
     private CategoryRepository categoryRepository;
@@ -122,7 +120,7 @@ public class TransactionService {
     }
 
     public Transaction getTransaction(User user, Long id) {
-        return transactionRepository.findById(id)
+        return transactionRepository.findById(Objects.requireNonNull(id))
                 .filter(transaction -> {
                     // Allow if user owns the transaction
                     if (transaction.getUser().getId().equals(user.getId())) {
@@ -150,10 +148,10 @@ public class TransactionService {
     }
 
     public Transaction createTransaction(User user, TransactionRequest request) {
-        Category category = categoryRepository.findById(request.getCategoryId())
+        Category category = categoryRepository.findById(Objects.requireNonNull(request.getCategoryId()))
                 .orElseThrow(() -> new RuntimeException("Category not found"));
 
-        Account account = accountRepository.findById(request.getAccountId())
+        Account account = accountRepository.findById(Objects.requireNonNull(request.getAccountId()))
                 .orElseThrow(() -> new RuntimeException("Account not found"));
 
         // Check if account has sufficient balance for expense transactions
@@ -174,7 +172,7 @@ public class TransactionService {
         transaction.setAccount(account);
 
         if (request.getRecurringTransactionId() != null) {
-            RecurringTransaction recurringTransaction = recurringTransactionRepository.findById(request.getRecurringTransactionId())
+            RecurringTransaction recurringTransaction = recurringTransactionRepository.findById(Objects.requireNonNull(request.getRecurringTransactionId()))
                     .orElseThrow(() -> new RuntimeException("Recurring transaction not found"));
             transaction.setRecurringTransaction(recurringTransaction);
         }
@@ -213,10 +211,10 @@ public class TransactionService {
         updateAccountBalance(transaction.getAccount(), transaction.getAmount(), 
                 transaction.getType() == TransactionType.EXPENSE ? TransactionType.INCOME : TransactionType.EXPENSE);
 
-        Category category = categoryRepository.findById(request.getCategoryId())
+        Category category = categoryRepository.findById(Objects.requireNonNull(request.getCategoryId()))
                 .orElseThrow(() -> new RuntimeException("Category not found"));
 
-        Account account = accountRepository.findById(request.getAccountId())
+        Account account = accountRepository.findById(Objects.requireNonNull(request.getAccountId()))
                 .orElseThrow(() -> new RuntimeException("Account not found"));
 
         // Check if account has sufficient balance for expense transactions
@@ -235,7 +233,7 @@ public class TransactionService {
         transaction.setAccount(account);
 
         if (request.getRecurringTransactionId() != null) {
-            RecurringTransaction recurringTransaction = recurringTransactionRepository.findById(request.getRecurringTransactionId())
+            RecurringTransaction recurringTransaction = recurringTransactionRepository.findById(Objects.requireNonNull(request.getRecurringTransactionId()))
                     .orElseThrow(() -> new RuntimeException("Recurring transaction not found"));
             transaction.setRecurringTransaction(recurringTransaction);
         }

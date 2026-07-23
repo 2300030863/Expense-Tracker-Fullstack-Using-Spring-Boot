@@ -12,6 +12,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -142,7 +143,7 @@ public class AdminService {
      * Change user role (User to Admin or Admin to User) - Owner only
      */
     public void changeUserRole(Long userId, String targetRole) {
-        User user = userRepository.findById(userId)
+        User user = userRepository.findById(Objects.requireNonNull(userId))
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         // Prevent changing ROLE_OWNER
@@ -252,14 +253,14 @@ public class AdminService {
         accountRepository.deleteByUserId(userId);
         
         // 7. Finally, delete the user
-        userRepository.deleteById(userId);
+        userRepository.deleteById(Objects.requireNonNull(userId));
     }
 
     /**
      * Get user by ID - only if belongs to this admin
      */
     public Optional<User> getUserByIdForAdmin(User adminUser, Long userId) {
-        Optional<User> userOpt = userRepository.findById(userId);
+        Optional<User> userOpt = userRepository.findById(Objects.requireNonNull(userId));
         
         if (userOpt.isPresent()) {
             User user = userOpt.get();
@@ -328,7 +329,7 @@ public class AdminService {
      * Approve a transaction (admin can approve user transactions)
      */
     public Transaction approveTransaction(User adminUser, Long transactionId) {
-        Optional<Transaction> transactionOpt = transactionRepository.findById(transactionId);
+        Optional<Transaction> transactionOpt = transactionRepository.findById(Objects.requireNonNull(transactionId));
         
         if (transactionOpt.isPresent()) {
             Transaction transaction = transactionOpt.get();
@@ -399,7 +400,7 @@ public class AdminService {
     public Budget createBudgetForAdmin(User adminUser, Double amount, Long categoryId) {
         Admin admin = getAdminByUser(adminUser);
         
-        Optional<Category> categoryOpt = categoryRepository.findById(categoryId);
+        Optional<Category> categoryOpt = categoryRepository.findById(Objects.requireNonNull(categoryId));
         if (!categoryOpt.isPresent()) {
             throw new RuntimeException("Category not found");
         }
@@ -501,14 +502,15 @@ public class AdminService {
             throw new RuntimeException("Only OWNER can delete admins");
         }
         
-        Optional<User> adminUserOpt = userRepository.findById(adminId);
+        Optional<User> adminUserOpt = userRepository.findById(Objects.requireNonNull(adminId));
         if (adminUserOpt.isPresent() && adminUserOpt.get().getRole() == UserRole.ROLE_ADMIN) {
             // Find and delete Admin entity
-            adminRepository.findByEmail(adminUserOpt.get().getEmail())
+            String adminEmail = adminUserOpt.get().getEmail();
+            adminRepository.findByEmail(Objects.requireNonNull(adminEmail))
                     .ifPresent(admin -> adminRepository.delete(admin));
             
             // Delete admin user
-            userRepository.deleteById(adminId);
+            userRepository.deleteById(Objects.requireNonNull(adminId));
         }
     }
     
@@ -593,7 +595,7 @@ public class AdminService {
         }
         
         // Verify group belongs to admin
-        Optional<UserGroup> groupOpt = userGroupRepository.findById(groupId);
+        Optional<UserGroup> groupOpt = userGroupRepository.findById(Objects.requireNonNull(groupId));
         if (!groupOpt.isPresent()) {
             throw new RuntimeException("User group not found");
         }
@@ -628,7 +630,7 @@ public class AdminService {
      * Get users in a specific group
      */
     public List<User> getUsersInGroup(User adminUser, Long groupId) {
-        Optional<UserGroup> groupOpt = userGroupRepository.findById(groupId);
+        Optional<UserGroup> groupOpt = userGroupRepository.findById(Objects.requireNonNull(groupId));
         if (!groupOpt.isPresent()) {
             throw new RuntimeException("User group not found");
         }
@@ -653,7 +655,7 @@ public class AdminService {
      */
     public List<Account> getUserAccountsForAdmin(User adminUser, Long userId) {
         // Verify the user exists and belongs to this admin
-        Optional<User> userOpt = userRepository.findById(userId);
+        Optional<User> userOpt = userRepository.findById(Objects.requireNonNull(userId));
         if (!userOpt.isPresent()) {
             throw new RuntimeException("User not found");
         }
@@ -688,7 +690,7 @@ public class AdminService {
             throw new RuntimeException("Only OWNER can promote users to admin");
         }
         
-        Optional<User> userOpt = userRepository.findById(userId);
+        Optional<User> userOpt = userRepository.findById(Objects.requireNonNull(userId));
         if (!userOpt.isPresent()) {
             throw new RuntimeException("User not found");
         }

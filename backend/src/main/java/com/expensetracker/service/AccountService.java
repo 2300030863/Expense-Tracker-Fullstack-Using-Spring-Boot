@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -92,7 +93,7 @@ public class AccountService {
     }
 
     public Account getAccount(User user, Long id) {
-        return accountRepository.findById(id)
+        return accountRepository.findById(Objects.requireNonNull(id))
                 .filter(account -> {
                     // Allow if user owns the account
                     if (account.getUser().getId().equals(user.getId())) {

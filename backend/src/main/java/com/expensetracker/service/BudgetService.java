@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -37,7 +38,7 @@ public class BudgetService {
     }
 
     public Budget getBudget(User user, Long id) {
-        return budgetRepository.findById(id)
+        return budgetRepository.findById(Objects.requireNonNull(id))
                 .filter(budget -> {
                     // Allow if user owns the budget
                     if (budget.getUser().getId().equals(user.getId())) return true;
@@ -58,7 +59,7 @@ public class BudgetService {
         // Allow ROLE_ADMIN and ROLE_OWNER to create budgets without restrictions
         if (user.getRole() == UserRole.ROLE_ADMIN || user.getRole() == UserRole.ROLE_OWNER) {
             if (budget.getCategory() != null && budget.getCategory().getId() != null) {
-                Category category = categoryRepository.findById(budget.getCategory().getId())
+                Category category = categoryRepository.findById(Objects.requireNonNull(budget.getCategory().getId()))
                         .orElseThrow(() -> new RuntimeException("Category not found"));
                 budget.setCategory(category);
             } else {
@@ -87,7 +88,7 @@ public class BudgetService {
         }
         
         if (budget.getCategory() != null && budget.getCategory().getId() != null) {
-            Category category = categoryRepository.findById(budget.getCategory().getId())
+            Category category = categoryRepository.findById(Objects.requireNonNull(budget.getCategory().getId()))
                     .orElseThrow(() -> new RuntimeException("Category not found"));
             budget.setCategory(category);
         } else {
@@ -130,7 +131,7 @@ public class BudgetService {
         budget.setIsActive(budgetDetails.getIsActive());
         
         if (budgetDetails.getCategory() != null && budgetDetails.getCategory().getId() != null) {
-            Category category = categoryRepository.findById(budgetDetails.getCategory().getId())
+            Category category = categoryRepository.findById(Objects.requireNonNull(budgetDetails.getCategory().getId()))
                     .orElseThrow(() -> new RuntimeException("Category not found"));
             budget.setCategory(category);
         } else {
